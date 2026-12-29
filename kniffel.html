@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8c2438">
+<title>Kniffel Spielzettel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%23fffdf6'/%3E%3Cg fill='%238c2438'%3E%3Ccircle cx='10' cy='10' r='2.7'/%3E%3Ccircle cx='22' cy='10' r='2.7'/%3E%3Ccircle cx='16' cy='16' r='2.7'/%3E%3Ccircle cx='10' cy='22' r='2.7'/%3E%3Ccircle cx='22' cy='22' r='2.7'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
+<style>
+  :root {
+    --felt: #8c2438;
+    --felt-deep: #4f1120;
+    --paper: #fffdf6;
+    --paper-shade: #eef1e9;
+    --ink: #12263a;
+    --ink-soft: #526272;
+    --red: #c9302c;
+    --sun: #ffc233;
+    --line: #d5dbd2;
+    --turn: #fbf4da;
+    --label: 7.5rem;
+    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body { margin: 0; height: 100%; }
+
+  body {
+    background: radial-gradient(ellipse at 50% 0%, #a93449, var(--felt) 45%, var(--felt-deep));
+    background-attachment: fixed;
+    color: var(--paper);
+    font: 400 1rem/1.45 var(--body);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+  .btn {
+    min-height: 3rem;
+    padding: .6rem 1.2rem;
+    border: 2px solid transparent;
+    border-radius: .8rem;
+    font-weight: 800;
+  }
+  .btn:disabled { opacity: .4; }
+  .btn-primary { background: var(--sun); color: var(--ink); box-shadow: 0 4px 0 #b98200; }
+  .btn-primary:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #b98200; }
+  .btn-quiet { background: transparent; border-color: currentColor; }
+
+  /* Setup */
+
+  #setup {
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .dice { display: flex; justify-content: center; padding: 1rem 0 .5rem; }
+  .dice i {
+    width: 3.2rem;
+    height: 3.2rem;
+    margin: 0 .1rem;
+    border-radius: .65rem;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle .27rem at 29% 23%, currentColor 95%, transparent),
+      radial-gradient(circle .27rem at 29% 50%, currentColor 95%, transparent),
+      radial-gradient(circle .27rem at 29% 77%, currentColor 95%, transparent),
+      radial-gradient(circle .27rem at 71% 23%, currentColor 95%, transparent),
+      radial-gradient(circle .27rem at 71% 50%, currentColor 95%, transparent),
+      radial-gradient(circle .27rem at 71% 77%, currentColor 95%, transparent);
+    box-shadow: 0 6px 14px rgb(0 0 0 / .3);
+    transform: rotate(var(--r)) translateY(var(--y));
+  }
+  .dice i:nth-child(1) { --r: -14deg; --y: 14px; color: #2c6e9b; }
+  .dice i:nth-child(2) { --r: -7deg; --y: 4px; color: #2e7d43; }
+  .dice i:nth-child(3) { --r: 0deg; --y: 0px; color: #7b4b94; }
+  .dice i:nth-child(4) { --r: 7deg; --y: 4px; color: #c4551e; }
+  .dice i:nth-child(5) { --r: 14deg; --y: 14px; background-color: var(--sun); color: var(--ink); }
+
+  #setup h1 { margin: .5rem 0 0; font: 400 3.25rem/1.1 var(--display); text-align: center; }
+  .lead { margin: 0 0 1.75rem; text-align: center; font-size: 1.1rem; }
+
+  h2 { margin: 0 0 .75rem; font: 400 1.5rem/1.2 var(--display); }
+
+  #name-list { margin: 0 0 .75rem; padding: 0; list-style: none; }
+  #name-list li { display: flex; gap: .5rem; margin-bottom: .5rem; }
+
+  input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: .5rem .9rem;
+    border: 0;
+    border-radius: .8rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .icon-btn {
+    flex: none;
+    width: 3rem;
+    min-height: 3rem;
+    border: 0;
+    border-radius: .8rem;
+    background: rgb(255 255 255 / .12);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .icon-btn:disabled { opacity: .3; }
+
+  .wide { width: 100%; }
+
+  fieldset { min-width: 0; margin: 1.75rem 0; padding: 0; border: 0; }
+  legend { padding: 0; }
+  legend h2 { margin-bottom: .75rem; }
+  .segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
+  .segments label { position: relative; cursor: pointer; }
+  .segments input { position: absolute; opacity: 0; }
+  .segments span {
+    display: grid;
+    place-items: center;
+    height: 3rem;
+    border-radius: .8rem;
+    background: rgb(255 255 255 / .12);
+    font: 400 1.4rem var(--display);
+  }
+  .segments input:checked + span { background: var(--sun); color: var(--ink); }
+  .segments input[type="checkbox"]:checked + span::before { content: "✓\00a0"; }
+  .segments input:focus-visible + span { outline: 3px solid var(--paper); outline-offset: 2px; }
+  fieldset p { margin: .6rem 0 0; font-size: .875rem; opacity: .85; }
+
+  #resume { margin-top: 1rem; }
+
+  /* Game */
+
+  #game {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 1rem;
+  }
+  .topbar h1 { margin: 0; font: 400 1.6rem/1.1 var(--display); }
+  .topbar p { margin: 0; font-size: .875rem; opacity: .85; }
+  .topbar .btn { min-height: 2.75rem; padding: .35rem .9rem; white-space: nowrap; }
+
+  .banner {
+    margin: 0 1rem .75rem;
+    padding: .8rem 1rem;
+    border-radius: .8rem;
+    background: var(--sun);
+    color: var(--ink);
+    font: 400 1.35rem/1.25 var(--display);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .board { flex: 1; min-height: 0; padding: 0 1rem; }
+
+  .sheet-scroll {
+    width: fit-content;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0 auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 1rem;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 10px 30px rgb(0 0 0 / .3);
+  }
+
+  table { table-layout: fixed; border-collapse: separate; border-spacing: 0; text-align: center; }
+
+  th, td { padding: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+  tr > :last-child { border-right: 0; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .group-end { border-right: 2px solid var(--ink); }
+
+  thead th { position: sticky; top: 0; z-index: 2; background: var(--paper); vertical-align: bottom; }
+  thead tr:first-child th { padding: .4rem .15rem; }
+  thead tr:last-child th { border-bottom: 2px solid var(--ink); }
+  thead tr + tr th { top: var(--head-h, 5rem); font: 600 .75rem/1.8 var(--body); color: var(--ink-soft); }
+  thead th.turn { background: var(--turn); }
+  thead tr:first-child th.turn { box-shadow: inset 0 4px 0 var(--felt); }
+  thead tr:first-child th.leader { background: #fff0c4; }
+
+  .label {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding: .2rem .5rem;
+    background: var(--paper-shade);
+    border-right: 2px solid var(--ink);
+    font-size: .875rem;
+    line-height: 1.2;
+    text-align: left;
+  }
+  .label small { display: block; font-size: .7rem; font-weight: 400; color: var(--ink-soft); }
+  thead th.label { z-index: 3; background: var(--paper-shade); border-bottom: 2px solid var(--ink); }
+
+  .name {
+    display: block;
+    width: 100%;
+    min-height: 2rem;
+    overflow: hidden;
+    padding: 0 .15rem;
+    border: 0;
+    background: none;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .total { display: block; font: 400 2rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+
+  td { height: 2.75rem; font-variant-numeric: tabular-nums; }
+  td.turn { background: var(--turn); }
+  tr.calc > * { height: 2.25rem; background: var(--paper-shade); font-weight: 800; }
+  tr.calc td small { font-size: .65rem; font-weight: 400; color: var(--ink-soft); }
+  tr.section-end > * { border-bottom: 2px solid var(--ink); }
+  tr.grand > td { font: 400 1.25rem var(--display); }
+
+  .cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 400 1.35rem/1 var(--display);
+  }
+  .cell:hover { background: rgb(140 36 56 / .1); }
+  .cell:focus-visible { outline-offset: -4px; outline-color: var(--felt); }
+  .cell.struck { color: var(--red); }
+  .cell.open { color: transparent; }
+  .turn .cell.open { color: rgb(140 36 56 / .35); }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+    padding: .9rem 1rem calc(.9rem + env(safe-area-inset-bottom));
+  }
+  .actions .btn-primary { flex: 1 1 14rem; max-width: 24rem; overflow-wrap: anywhere; }
+
+  /* Dialogs */
+
+  dialog {
+    width: 100%;
+    max-width: 32rem;
+    max-height: 96vh;
+    max-height: 96dvh;
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: var(--paper);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgb(35 6 14 / .7); }
+  @media (min-width: 36rem) {
+    dialog { margin: auto; border-radius: 1.25rem; }
+  }
+
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem .25rem; }
+  .dlg-head h2 { margin: 0; overflow-wrap: anywhere; }
+  .dlg-head p { margin: 0; font-size: .875rem; color: var(--ink-soft); }
+  dialog .icon-btn { background: var(--paper-shade); }
+  dialog .btn-quiet { border-color: #9aa8a6; }
+
+  .dlg-body { flex: 1; min-height: 0; overflow-y: auto; padding: .5rem 1rem .75rem; }
+  .dlg-body h3 { margin: .9rem 0 .4rem; font-size: .875rem; color: var(--ink-soft); }
+
+  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .35rem; }
+  .tabs button {
+    min-width: 0;
+    padding: .25rem 0;
+    border: 2px solid var(--line);
+    border-radius: .6rem;
+    background: var(--paper);
+    font-size: .7rem;
+    line-height: 1.2;
+  }
+  .tabs b { display: block; font: 400 1.25rem/1.2 var(--display); }
+  .tabs button[aria-pressed="true"] { border-color: var(--felt); background: var(--felt); color: #fff; }
+  .tabs button:disabled { opacity: .3; }
+
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+  .choice {
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: .2rem;
+    border: 0;
+    border-radius: .6rem;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--felt), 0 2px 4px rgb(0 0 0 / .2);
+    font-size: clamp(.75rem, 3.6vw, .9rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .choice b { display: block; font: 400 1.6rem/1.1 var(--display); }
+  .choice small { display: block; font-size: .75rem; font-weight: 400; }
+  .choice[aria-pressed="true"] { background: var(--felt); color: #fff; }
+  .choice:disabled { opacity: .3; box-shadow: inset 0 0 0 2px var(--line); }
+  .choices.fixed { grid-template-columns: repeat(2, 1fr); }
+  .choices.sum { grid-template-columns: repeat(6, 1fr); }
+  .choices.sum .choice { min-height: 2.75rem; font: 400 1.3rem var(--display); }
+  .choices.sum .strike { grid-column: span 4; }
+
+  .picked { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .75rem 0; }
+  .picked b { display: block; font: 400 1.5rem/1.2 var(--display); }
+  .picked span { font-size: .875rem; color: var(--ink-soft); }
+  .picked .btn { flex: none; min-height: 2.5rem; padding: .25rem .8rem; font-size: .875rem; }
+
+  #delete { width: 100%; margin-top: .9rem; border-color: var(--red); color: var(--red); }
+
+  .dlg-foot { display: flex; gap: .6rem; padding: .75rem 1rem calc(.9rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .dlg-foot .btn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  #rename-dialog { max-width: 24rem; margin: auto; border-radius: 1.25rem; width: calc(100% - 2rem); }
+  #rename-dialog input { border: 2px solid #9aa8a6; }
+
+  .check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-weight: 600; }
+  .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--felt); }
+  #share-text {
+    display: block;
+    width: 100%;
+    height: 16rem;
+    max-height: 45dvh;
+    padding: .6rem .75rem;
+    border: 2px solid #9aa8a6;
+    border-radius: .8rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 .9rem/1.45 var(--body);
+    resize: none;
+  }
+  #share-status { min-height: 1.3rem; margin: .4rem 0 0; font-size: .875rem; color: var(--ink-soft); }
+
+  @media (max-height: 40rem) {
+    .choice { min-height: 2.75rem; }
+    .choices.sum .choice { min-height: 2.4rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<noscript>Diese App braucht JavaScript.</noscript>
+
+<main id="setup" hidden>
+  <div class="dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Kniffel</h1>
+  <p class="lead">Der Spielzettel für euren Spieleabend</p>
+
+  <form id="setup-form" autocomplete="off">
+    <h2>Wer spielt mit?</h2>
+    <ul id="name-list"></ul>
+    <button type="button" class="btn btn-quiet wide" id="add-player">Spieler hinzufügen</button>
+
+    <fieldset>
+      <legend><h2>Spalten je Spieler</h2></legend>
+      <div class="segments" id="column-choice"></div>
+      <p>In jeder Runde wählt ihr frei, in welche Spalte ihr schreibt. Am Ende zählt die Summe aller Spalten.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend><h2>Bonus oben</h2></legend>
+      <div class="segments">
+        <label><input type="radio" name="bonus" value="25"><span>25</span></label>
+        <label><input type="radio" name="bonus" value="35"><span>35</span></label>
+      </div>
+      <p>Gibt es je Spalte ab 63 Punkten im oberen Teil.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend><h2>Zusätzliche Felder</h2></legend>
+      <div class="segments">
+        <label><input type="checkbox" name="onePair"><span>Ein Paar</span></label>
+        <label><input type="checkbox" name="twoPairs"><span>Zwei Paar</span></label>
+      </div>
+      <p>Es zählen alle Augen, wenn mindestens ein Paar bzw. zwei Paare gewürfelt wurden.</p>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary wide">Spiel starten</button>
+    <button type="button" class="btn btn-quiet wide" id="resume" hidden>Zurück zum laufenden Spiel</button>
+  </form>
+</main>
+
+<main id="game" hidden>
+  <header class="topbar">
+    <div>
+      <h1 id="round-title"></h1>
+      <p id="goal"></p>
+    </div>
+    <button type="button" class="btn btn-quiet" id="new-game">Neues Spiel</button>
+  </header>
+
+  <div class="banner" id="banner" role="status" hidden></div>
+
+  <div class="board">
+    <div class="sheet-scroll" id="scroller">
+      <table id="table" aria-label="Spielzettel"></table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-quiet" id="share" hidden>Ergebnis teilen</button>
+    <button type="button" class="btn btn-primary" id="next-step"></button>
+  </div>
+</main>
+
+<dialog id="entry-dialog" aria-labelledby="entry-name">
+  <div class="dlg-head">
+    <div>
+      <h2 id="entry-name"></h2>
+      <p id="entry-round"></p>
+    </div>
+    <button type="button" class="icon-btn" id="entry-close" aria-label="Schließen ohne Speichern">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="tabs" id="tabs" role="group" aria-label="Spalte wählen"></div>
+
+    <div id="category-view">
+      <h3>Oberer Teil</h3>
+      <div class="choices" id="upper-cats"></div>
+      <h3>Unterer Teil</h3>
+      <div class="choices" id="lower-cats"></div>
+    </div>
+
+    <div id="value-view">
+      <div class="picked">
+        <div><b id="picked-name"></b><span id="picked-hint"></span></div>
+        <button type="button" class="btn btn-quiet" id="change-category">Anderes Feld</button>
+      </div>
+      <div class="choices" id="values" role="group" aria-label="Punkte wählen"></div>
+    </div>
+
+    <button type="button" class="btn btn-quiet" id="delete">Eintrag löschen</button>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" id="save">Speichern</button>
+    <button type="button" class="btn btn-primary" id="save-next"></button>
+  </div>
+</dialog>
+
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <div class="dlg-head">
+    <h2 id="share-title">Ergebnis teilen</h2>
+    <button type="button" class="icon-btn" id="share-close" aria-label="Schließen">×</button>
+  </div>
+  <div class="dlg-body">
+    <label class="check" id="share-details-row"><input type="checkbox" id="share-details" checked> Einzelne Spalten mitsenden</label>
+    <textarea id="share-text" readonly aria-label="Vorschau des Ergebnisses"></textarea>
+    <p id="share-status" role="status"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" id="share-copy">Kopieren</button>
+    <button type="button" class="btn btn-primary" id="share-send">Teilen</button>
+  </div>
+</dialog>
+
+<dialog id="rename-dialog" aria-labelledby="rename-title">
+  <form method="dialog" id="rename-form" autocomplete="off">
+    <div class="dlg-head"><h2 id="rename-title">Name ändern</h2></div>
+    <div class="dlg-body"><input type="text" id="rename-input" maxlength="20" aria-label="Neuer Name"></div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-quiet" id="rename-cancel">Abbrechen</button>
+      <button type="submit" class="btn btn-primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "kniffel-companion-v1";
+  const MAX_COLUMNS = 6;
+  const DEFAULT_COLUMNS = 3;
+  const BONUS_LIMIT = 63;
+  const DEFAULT_BONUS = 35;
+  /* Entries with an "option" only appear if the game has that option switched on */
+  const ALL_CATEGORIES = [
+    { name: "Einser", face: 1 },
+    { name: "Zweier", face: 2 },
+    { name: "Dreier", face: 3 },
+    { name: "Vierer", face: 4 },
+    { name: "Fünfer", face: 5 },
+    { name: "Sechser", face: 6 },
+    { name: "Ein Paar", hint: "alle Augen", option: "onePair" },
+    { name: "Zwei Paar", hint: "alle Augen", option: "twoPairs" },
+    { name: "Dreierpasch", hint: "alle Augen" },
+    { name: "Viererpasch", hint: "alle Augen" },
+    { name: "Full House", fixed: 25 },
+    { name: "Kleine Straße", fixed: 30 },
+    { name: "Große Straße", fixed: 40 },
+    { name: "Kniffel", fixed: 50 },
+    { name: "Chance", hint: "alle Augen" }
+  ];
+  const UPPER_COUNT = 6;
+
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (key.includes("-") || key === "role" || key === "scope") node.setAttribute(key, value);
+      else node[key] = value;
+    }
+    node.append(...children);
+    return node;
+  }
+
+  const hintFor = (cat) => cat.face ? `nur ${cat.name} zählen` : cat.fixed ? `${cat.fixed} Punkte` : cat.hint;
+
+  const add = (values) => values.reduce((sum, value) => sum + (value ?? 0), 0);
+
+  function stats(column) {
+    const upper = add(column.slice(0, UPPER_COUNT));
+    const bonus = upper >= BONUS_LIMIT ? game.bonus : 0;
+    const lower = add(column.slice(UPPER_COUNT));
+    return { upper, bonus, lower, total: upper + bonus + lower };
+  }
+
+  /* State */
+
+  function load() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (data && Array.isArray(data.players) && data.players.length &&
+          Array.isArray(data.scores) && data.scores.length === data.players.length &&
+          data.scores.every((columns) => columns.length === data.columns)) {
+        data.bonus ??= DEFAULT_BONUS;
+        return data;
+      }
+    } catch { /* storage blocked or corrupt: start fresh */ }
+    return null;
+  }
+
+  let game = load();
+
+  /* Scores are stored by position in this list, so options are fixed for a running game */
+  const categoriesFor = (options) => ALL_CATEGORIES.filter((cat) => !cat.option || options?.[cat.option]);
+  let categories = categoriesFor(game);
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(game)); }
+    catch { /* the game still works without persistence */ }
+  }
+
+  const playerTotal = (p) => add(game.scores[p].map((column) => stats(column).total));
+  const filledCounts = () => game.scores.map((columns) => columns.flat().filter((value) => value !== null).length);
+  const roundCount = () => game.columns * categories.length;
+
+  /* The player with the fewest entries is next; null once every sheet is full */
+  function turnPlayer(counts = filledCounts()) {
+    const fewest = Math.min(...counts);
+    return fewest === roundCount() ? null : counts.indexOf(fewest);
+  }
+
+  /* Setup */
+
+  for (let n = 1; n <= MAX_COLUMNS; n++) {
+    $("column-choice").append(el("label", {},
+      el("input", { type: "radio", name: "columns", value: n }),
+      el("span", { textContent: n })));
+  }
+
+  function addNameField(value = "") {
+    const input = el("input", { type: "text", value, maxLength: 20, enterKeyHint: "next" });
+    const remove = el("button", { type: "button", className: "icon-btn", textContent: "×" });
+    const item = el("li", {}, input, remove);
+    remove.addEventListener("click", () => { item.remove(); numberNameFields(); });
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const next = item.nextElementSibling;
+      if (next) next.querySelector("input").focus();
+      else if (input.value.trim()) addNameField().focus();
+    });
+    $("name-list").append(item);
+    numberNameFields();
+    return input;
+  }
+
+  function numberNameFields() {
+    const items = [...$("name-list").children];
+    items.forEach((item, i) => {
+      const [input, remove] = item.children;
+      input.placeholder = `Spieler ${i + 1}`;
+      input.setAttribute("aria-label", `Name von Spieler ${i + 1}`);
+      remove.setAttribute("aria-label", `Spieler ${i + 1} entfernen`);
+      remove.disabled = items.length === 1;
+    });
+  }
+
+  function showSetup() {
+    $("name-list").replaceChildren();
+    (game ? game.players : ["", "", ""]).forEach((name) => addNameField(name));
+    const fields = $("setup-form").elements;
+    fields.columns.value = game ? game.columns : DEFAULT_COLUMNS;
+    fields.bonus.value = game ? game.bonus : DEFAULT_BONUS;
+    fields.onePair.checked = Boolean(game?.onePair);
+    fields.twoPairs.checked = Boolean(game?.twoPairs);
+    $("resume").hidden = !game;
+    $("game").hidden = true;
+    $("setup").hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  $("add-player").addEventListener("click", () => addNameField().focus());
+  $("resume").addEventListener("click", showGame);
+  $("new-game").addEventListener("click", showSetup);
+
+  $("setup-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const inProgress = game && turnPlayer() !== null && filledCounts().some(Boolean);
+    if (inProgress && !confirm("Das laufende Spiel wird gelöscht. Neues Spiel starten?")) return;
+    const players = [...$("name-list").querySelectorAll("input")].map((input, i) => input.value.trim() || `Spieler ${i + 1}`);
+    const fields = $("setup-form").elements;
+    const columns = Number(fields.columns.value) || DEFAULT_COLUMNS;
+    const options = {
+      bonus: Number(fields.bonus.value) || DEFAULT_BONUS,
+      onePair: fields.onePair.checked,
+      twoPairs: fields.twoPairs.checked
+    };
+    categories = categoriesFor(options);
+    const scores = players.map(() => Array.from({ length: columns }, () => categories.map(() => null)));
+    game = { players, columns, ...options, scores };
+    save();
+    showGame();
+    $("scroller").scrollTo(0, 0);
+  });
+
+  /* Score sheet */
+
+  let shownTurn = null;
+
+  function showGame() {
+    $("setup").hidden = true;
+    $("game").hidden = false;
+    shownTurn = null;
+    renderGame();
+  }
+
+  function cellButton(p, c, k) {
+    const value = game.scores[p][c][k];
+    const open = value === null;
+    const button = el("button", {
+      type: "button",
+      className: `cell${open ? " open" : value === 0 ? " struck" : ""}`,
+      textContent: open ? "+" : value,
+      "data-p": p, "data-c": c, "data-k": k
+    });
+    const description = open ? "noch offen" : value === 0 ? "gestrichen" : `${value} Punkte`;
+    button.setAttribute("aria-label", `${game.players[p]}, Spalte ${c + 1}, ${categories[k].name}: ${description}. Bearbeiten`);
+    button.addEventListener("click", () => openEntry(p, c, k));
+    return button;
+  }
+
+  function measureHeader() {
+    const cell = $("table").tHead?.rows[0].cells[1];
+    if (cell?.offsetHeight) $("table").style.setProperty("--head-h", `${cell.offsetHeight}px`);
+  }
+
+  function renderGame() {
+    const { players, columns } = game;
+    const turn = turnPlayer();
+    const totals = players.map((_, p) => playerTotal(p));
+    const best = Math.max(...totals);
+    const table = $("table");
+
+    const width = columns === 1 ? "6rem" : columns === 2 ? "3.75rem" : "3.25rem";
+    table.style.width = `calc(var(--label) + ${players.length * columns} * ${width})`;
+    const colgroup = el("colgroup", {}, el("col", { style: "width: var(--label)" }));
+    for (let i = 0; i < players.length * columns; i++) colgroup.append(el("col", { style: `width: ${width}` }));
+
+    const classes = (p, c) => [p === turn ? "turn" : "", c === columns - 1 && p < players.length - 1 ? "group-end" : ""].join(" ").trim();
+
+    const names = el("tr", {}, el("th", { className: "label", rowSpan: columns > 1 ? 2 : 1, textContent: "Spalte" }));
+    const numbers = el("tr");
+    players.forEach((name, p) => {
+      const rename = el("button", { type: "button", className: "name", textContent: name, title: `${name} umbenennen` });
+      rename.addEventListener("click", () => openRename(p));
+      const head = el("th", { colSpan: columns, scope: "colgroup", className: classes(p, columns - 1) },
+        rename, el("span", { className: "total", textContent: totals[p] }));
+      if (best > 0 && totals[p] === best) head.classList.add("leader");
+      names.append(head);
+      if (columns > 1) {
+        for (let c = 0; c < columns; c++) numbers.append(el("th", { scope: "col", className: classes(p, c), textContent: c + 1 }));
+      }
+    });
+
+    const body = el("tbody");
+
+    function row(label, hint, rowClass, content) {
+      const th = el("th", { className: "label", scope: "row", textContent: label });
+      if (hint) th.append(el("small", { textContent: hint }));
+      const tr = el("tr", { className: rowClass }, th);
+      players.forEach((_, p) => {
+        for (let c = 0; c < columns; c++) tr.append(el("td", { className: classes(p, c) }, content(p, c)));
+      });
+      body.append(tr);
+    }
+
+    const categoryRow = (cat, k) =>
+      row(cat.name, cat.fixed ? `${cat.fixed} Punkte` : cat.hint, "", (p, c) => cellButton(p, c, k));
+    const sumRow = (label, key, rowClass = "calc") =>
+      row(label, "", rowClass, (p, c) => String(stats(game.scores[p][c])[key]));
+
+    categories.slice(0, UPPER_COUNT).forEach(categoryRow);
+    sumRow("Summe oben", "upper");
+    row("Bonus", `ab ${BONUS_LIMIT}: +${game.bonus}`, "calc", (p, c) => {
+      const column = game.scores[p][c];
+      const { upper, bonus } = stats(column);
+      if (bonus || !column.slice(0, UPPER_COUNT).includes(null)) return String(bonus);
+      return el("small", { textContent: `noch ${BONUS_LIMIT - upper}` });
+    });
+    row("Gesamt oben", "", "calc section-end", (p, c) => {
+      const { upper, bonus } = stats(game.scores[p][c]);
+      return String(upper + bonus);
+    });
+    categories.slice(UPPER_COUNT).forEach((cat, i) => categoryRow(cat, UPPER_COUNT + i));
+    sumRow("Gesamt unten", "lower");
+    sumRow("Endsumme", "total", "calc grand");
+
+    const head = el("thead", {}, names);
+    if (columns > 1) head.append(numbers);
+    table.replaceChildren(colgroup, head, body);
+    measureHeader();
+
+    const round = Math.min(...filledCounts()) + 1;
+    $("round-title").textContent = turn === null ? "Spiel beendet" : `Runde ${round} von ${roundCount()}`;
+    $("goal").textContent = `${columns === 1 ? "1 Spalte" : `${columns} Spalten`} je Spieler · Bonus ${game.bonus}`;
+
+    const banner = $("banner");
+    const leaders = players.filter((_, p) => totals[p] === best);
+    banner.hidden = turn !== null;
+    if (turn === null) {
+      banner.textContent = leaders.length === 1
+        ? `${leaders[0]} gewinnt mit ${best} Punkten!`
+        : `Gleichstand bei ${best} Punkten: ${leaders.join(" und ")}`;
+    }
+
+    const next = $("next-step");
+    $("share").hidden = turn !== null;
+    if (turn === null) {
+      next.textContent = "Revanche vorbereiten";
+      next.onclick = showSetup;
+    } else {
+      next.textContent = `Wurf für ${players[turn]} eintragen`;
+      next.onclick = () => openEntry(turn);
+    }
+
+    if (turn !== null && turn !== shownTurn) revealPlayer(turn);
+    shownTurn = turn;
+  }
+
+  /* Scrolls sideways so that the columns of the player on turn are visible */
+  function revealPlayer(p) {
+    const scroller = $("scroller");
+    const cell = $("table").tHead.rows[0].cells[p + 1];
+    const labelWidth = $("table").tHead.rows[0].cells[0].offsetWidth;
+    const start = cell.offsetLeft - labelWidth;
+    const end = cell.offsetLeft + cell.offsetWidth - scroller.clientWidth;
+    if (scroller.scrollLeft > start || scroller.scrollLeft < end) scroller.scrollLeft = start;
+  }
+
+  document.fonts?.ready.then(measureHeader);
+  window.addEventListener("resize", measureHeader);
+
+  /* Entry dialog */
+
+  let draft = null;
+
+  function choice(props, ...children) {
+    return el("button", { type: "button", className: "choice", ...props }, ...children);
+  }
+
+  function renderCategories() {
+    const buttons = categories.map((cat, k) => {
+      const button = choice({ textContent: cat.name, disabled: !isFree(draft.c, k) });
+      button.addEventListener("click", () => {
+        draft.k = k;
+        draft.value = isOrigin(draft.c, k) ? game.scores[draft.p][draft.c][k] : null;
+        renderEntry();
+      });
+      return button;
+    });
+    $("upper-cats").replaceChildren(...buttons.slice(0, UPPER_COUNT));
+    $("lower-cats").replaceChildren(...buttons.slice(UPPER_COUNT));
+  }
+
+  const isOrigin = (c, k) => draft.origin?.c === c && draft.origin.k === k;
+  const isFree = (c, k) => game.scores[draft.p][c][k] === null || isOrigin(c, k);
+
+  function firstFreeColumn(p) {
+    return Math.max(0, game.scores[p].findIndex((column) => column.includes(null)));
+  }
+
+  function valueOptions(cat) {
+    if (cat.face) {
+      return Array.from({ length: 6 }, (_, n) => ({ value: n * cat.face, note: n ? `${n} × ${cat.face}` : "Streichen" }));
+    }
+    if (cat.fixed) return [{ value: cat.fixed, note: "Geschafft" }, { value: 0, note: "Streichen" }];
+    const sums = Array.from({ length: 26 }, (_, i) => ({ value: i + 5 }));
+    return [...sums, { value: 0, text: "Streichen" }];
+  }
+
+  function renderValues() {
+    const cat = categories[draft.k];
+    const container = $("values");
+    container.className = `choices${cat.fixed ? " fixed" : cat.face ? "" : " sum"}`;
+    container.replaceChildren(...valueOptions(cat).map(({ value, note, text }) => {
+      const button = choice({ "aria-pressed": draft.value === value, "data-value": value });
+      if (note) button.append(el("b", { textContent: value }), el("small", { textContent: note }));
+      else button.textContent = text ?? value;
+      if (text) button.classList.add("strike");
+      button.addEventListener("click", () => {
+        draft.value = value;
+        renderEntry();
+        $("values").querySelector(`[data-value="${value}"]`).focus({ preventScroll: true });
+      });
+      return button;
+    }));
+    $("picked-name").textContent = cat.name;
+    $("picked-hint").textContent = hintFor(cat);
+  }
+
+  function renderEntry() {
+    const { p, c, k } = draft;
+
+    $("tabs").replaceChildren(...game.scores[p].map((column, i) => {
+      const button = el("button", { type: "button", "aria-pressed": i === c },
+        "Spalte " + (i + 1), el("b", { textContent: stats(column).total }));
+      button.disabled = k === null
+        ? !column.includes(null) && draft.origin?.c !== i
+        : !isFree(i, k);
+      button.addEventListener("click", () => {
+        draft.c = i;
+        renderEntry();
+        $("tabs").children[i].focus({ preventScroll: true });
+      });
+      return button;
+    }));
+    $("tabs").hidden = game.columns === 1;
+
+    $("category-view").hidden = k !== null;
+    $("value-view").hidden = k === null;
+    if (k === null) renderCategories();
+    else renderValues();
+
+    $("delete").hidden = !draft.origin;
+
+    const ready = k !== null && draft.value !== null;
+    const next = nextAfter(p);
+    const offerNext = !draft.origin && next !== null && next !== p;
+    $("save").disabled = !ready;
+    $("save").className = `btn ${offerNext ? "btn-quiet" : "btn-primary"}`;
+    $("save-next").hidden = !offerNext;
+    $("save-next").disabled = !ready;
+    if (offerNext) $("save-next").textContent = `Weiter: ${game.players[next]}`;
+  }
+
+  function nextAfter(p) {
+    const counts = filledCounts();
+    counts[p]++;
+    return turnPlayer(counts);
+  }
+
+  function openEntry(p, c = firstFreeColumn(p), k = null) {
+    const value = k === null ? null : game.scores[p][c][k];
+    draft = { p, c, k, value, origin: value === null ? null : { c, k } };
+
+    const turn = turnPlayer();
+    $("entry-name").textContent = game.players[p];
+    $("entry-round").textContent = draft.origin ? "Eintrag ändern"
+      : p === turn ? "Wähle Spalte und Feld"
+      : `Eigentlich ist ${game.players[turn]} dran`;
+
+    renderEntry();
+    if (!$("entry-dialog").open) $("entry-dialog").showModal();
+    $("entry-dialog").querySelector(".dlg-body").scrollTop = 0;
+    $("entry-close").focus();
+  }
+
+  function commitEntry() {
+    const { p, c, k, value, origin } = draft;
+    if (origin) game.scores[p][origin.c][origin.k] = null;
+    game.scores[p][c][k] = value;
+    save();
+    renderGame();
+  }
+
+  function closeAndFocus(p, c, k) {
+    $("entry-dialog").close();
+    $("table").querySelector(`[data-p="${p}"][data-c="${c}"][data-k="${k}"]`).focus({ preventScroll: true });
+  }
+
+  $("save").addEventListener("click", () => {
+    const { p, c, k } = draft;
+    commitEntry();
+    closeAndFocus(p, c, k);
+  });
+
+  $("save-next").addEventListener("click", () => {
+    commitEntry();
+    openEntry(turnPlayer());
+  });
+
+  $("delete").addEventListener("click", () => {
+    const { p, origin } = draft;
+    game.scores[p][origin.c][origin.k] = null;
+    save();
+    renderGame();
+    closeAndFocus(p, origin.c, origin.k);
+  });
+
+  $("change-category").addEventListener("click", () => {
+    draft.k = null;
+    draft.value = null;
+    renderEntry();
+  });
+
+  $("entry-close").addEventListener("click", () => $("entry-dialog").close());
+
+  /* Share dialog */
+
+  function resultText(details) {
+    const yesNo = (value) => value ? "ja" : "nein";
+    const totals = game.players.map((_, p) => playerTotal(p));
+    const lines = [
+      "Kniffel – Ergebnis",
+      `Modus: ${game.columns === 1 ? "1 Spalte" : `${game.columns} Spalten`} · Bonus ${game.bonus}`,
+      `Ein Paar: ${yesNo(game.onePair)} · Zwei Paar: ${yesNo(game.twoPairs)}`
+    ];
+    const ranking = game.players.map((name, p) => ({ name, p, total: totals[p] })).sort((a, b) => b.total - a.total);
+    for (const { name, p, total } of ranking) {
+      const rank = 1 + totals.filter((other) => other > total).length;
+      const columns = game.scores[p].map(stats);
+      const bonus = add(columns.map((column) => column.bonus));
+      const upper = add(columns.map((column) => column.upper)) + bonus;
+      const lower = add(columns.map((column) => column.lower));
+      lines.push("", `${rank}. ${name}: ${total} Punkte${rank === 1 ? " 🏆" : ""}`,
+        `Oben: ${upper} (davon Bonus ${bonus}) · Unten: ${lower}`);
+      if (details && columns.length > 1) {
+        columns.forEach((column, c) => lines.push(
+          `Spalte ${c + 1}: ${column.total} (oben ${column.upper + column.bonus}, unten ${column.lower})`));
+      }
+    }
+    return lines.join("\n");
+  }
+
+  function updateShare() {
+    $("share-text").value = resultText($("share-details").checked);
+    $("share-status").textContent = "";
+  }
+
+  async function copyResult() {
+    const field = $("share-text");
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(field.value);
+    } catch {
+      // The clipboard API is missing on pages served without HTTPS
+      field.select();
+      copied = document.execCommand("copy");
+    }
+    $("share-status").textContent = copied ? "In die Zwischenablage kopiert." : "Bitte den markierten Text von Hand kopieren.";
+  }
+
+  $("share").addEventListener("click", () => {
+    updateShare();
+    $("share-details-row").hidden = game.columns === 1;
+    $("share-send").hidden = !navigator.share;
+    $("share-copy").className = `btn ${navigator.share ? "btn-quiet" : "btn-primary"}`;
+    $("share-dialog").showModal();
+  });
+
+  $("share-send").addEventListener("click", async () => {
+    try {
+      await navigator.share({ title: "Kniffel – Ergebnis", text: $("share-text").value });
+    } catch (error) {
+      if (error.name !== "AbortError") await copyResult();
+    }
+  });
+
+  $("share-copy").addEventListener("click", copyResult);
+  $("share-details").addEventListener("change", updateShare);
+  $("share-close").addEventListener("click", () => $("share-dialog").close());
+
+  /* Rename dialog */
+
+  let renaming = 0;
+
+  function openRename(p) {
+    renaming = p;
+    $("rename-input").value = game.players[p];
+    $("rename-dialog").showModal();
+    $("rename-input").select();
+  }
+
+  $("rename-form").addEventListener("submit", () => {
+    const name = $("rename-input").value.trim();
+    if (!name) return;
+    game.players[renaming] = name;
+    save();
+    renderGame();
+  });
+
+  $("rename-cancel").addEventListener("click", () => $("rename-dialog").close());
+
+  if (game) showGame();
+  else showSetup();
+})();
+</script>
+</body>
+</html>
