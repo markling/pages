@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2450">
+<title>Spieleabend</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='12' height='12' rx='3' fill='%23ffc233'/%3E%3Crect x='17' y='3' width='12' height='12' rx='3' fill='%23fffdf6'/%3E%3Crect x='3' y='17' width='12' height='12' rx='3' fill='%23fffdf6'/%3E%3Crect x='17' y='17' width='12' height='12' rx='3' fill='%23c9302c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Lilita+One&display=swap">
+<style>
+  :root {
+    --shelf: #2b2450;
+    --paper: #fffdf6;
+    --ink: #12263a;
+    --sun: #ffc233;
+    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--shelf); }
+
+  body {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 4rem;
+    color: var(--paper);
+    font: 400 1rem/1.45 var(--body);
+  }
+
+  h1 { margin: 0; font: 400 clamp(2.75rem, 10vw, 4.5rem)/1.05 var(--display); }
+  header p { margin: .25rem 0 2.5rem; font-size: 1.15rem; }
+
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each tile is drawn as a game box: lid on top, darker box side below */
+  .box {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 8px 0 var(--side), 0 18px 28px rgb(0 0 0 / .4);
+    text-decoration: none;
+    transition: transform .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .box:hover { transform: translateY(-6px); }
+  .box:active { transform: translateY(2px); }
+  .box:focus-visible { outline: 4px solid var(--sun); outline-offset: 5px; }
+
+  .art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    background: var(--lid);
+  }
+
+  .info { padding: .9rem 1.1rem 1.1rem; }
+  .info strong { display: block; font: 400 1.9rem/1.2 var(--display); }
+  .info span { color: #526272; font-weight: 600; }
+
+  .flip7 { --lid: #0d5560; --side: #06333b; }
+  .flip7 .art { font: 400 2.5rem/1 var(--display); }
+  .flip7 .art i {
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 4.6rem;
+    margin: 0 -.3rem;
+    border-radius: .55rem;
+    background: var(--paper);
+    font-style: normal;
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px currentColor, 0 5px 10px rgb(0 0 0 / .3);
+    transform: rotate(var(--r)) translateY(var(--y));
+  }
+  .flip7 .art i:nth-child(1) { --r: -14deg; --y: 14px; color: #2c6e9b; }
+  .flip7 .art i:nth-child(2) { --r: -7deg; --y: 4px; color: #2e7d43; }
+  .flip7 .art i:nth-child(3) { --r: 0deg; --y: 0px; color: #7b4b94; }
+  .flip7 .art i:nth-child(4) { --r: 7deg; --y: 4px; color: #c4551e; }
+  .flip7 .art i:nth-child(5) {
+    --r: 14deg;
+    --y: 14px;
+    background: #c9302c;
+    color: var(--paper);
+    box-shadow: inset 0 0 0 3px #c9302c, inset 0 0 0 5px var(--paper), 0 5px 10px rgb(0 0 0 / .3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .box { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Spieleabend</h1>
+  <p>Was spielen wir heute?</p>
+</header>
+
+<main>
+  <ul class="games">
+    <!-- Neues Spiel: diesen <li>-Block kopieren, href, Texte und Bild anpassen
+         und im CSS eine Klasse mit --lid und --side (Kachelfarben) ergänzen. -->
+    <li>
+      <a class="box flip7" href="flip7.html">
+        <span class="art" aria-hidden="true"><i>F</i><i>L</i><i>I</i><i>P</i><i>7</i></span>
+        <span class="info">
+          <strong>Flip 7</strong>
+          <span>Punktezettel für eure Runden</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</main>
+
+</body>
+</html>
